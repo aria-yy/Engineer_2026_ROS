@@ -1,0 +1,29 @@
+# hj_arm_control — USB 串口固定符号链接（复制到系统后重载 udev）
+#
+# 目标:
+#   /dev/ttyACM* (STM32 CDC) -> /dev/serial_dm   （给 serial_dm / ttyACM0）
+#   /dev/ttyUSB* (CH340)      -> /dev/serial_tc  （原 ttyUSB1，遥控器等）
+#
+# 安装:
+#   sudo cp $(ros2 pkg prefix hj_arm_control)/share/hj_arm_control/udev/99-hj-arm-usb-serial.rules /etc/udev/rules.d/
+#   若未安装 ROS 包，直接从本仓库复制:
+#   sudo cp 99-hj-arm-usb-serial.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#   拔插 USB 或重启后检查: ls -l /dev/serial_dm /dev/serial_tc
+#
+# Launch 里改为:
+#   serial_dm:   serial_port: /dev/serial_dm
+#   serial_servo: serial_port: /dev/serial_tc
+#
+# ── STM32 Virtual COM（0483:5740），序列号 314E36683033 — 换同款另一块板请改 serial
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyACM*", \
+  ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5740", ATTRS{serial}=="314E36683033", \
+  MODE="0666", GROUP="dialout", SYMLINK+="serial_dm"
+
+# ── CH340 / ttyUSB1（1a86:7523）：无唯一 ATTRS{serial}，用 ENV{ID_PATH_TAG} 绑定 USB 口（换口需改路径）
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB*", \
+  ENV{ID_PATH_TAG}=="pci-0000_00_14_0-usb-0_4_1_0", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", \
+  MODE="0666", GROUP="dialout", SYMLINK+="serial_tc"
+
+# 减轻 CH340 随机断开：禁止该 USB 设备自动挂起（与 VID/PID 匹配即可）
+SUBSYSTEM=="usb", ATTR{idVendor}=="1a86", ATTR{idProduct}=="7523", ATTR{power/control}="on"

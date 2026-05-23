@@ -1,0 +1,26 @@
+# 与 kinematics.yaml 保持一致（复制维护，避免两套 pick_ik 参数不一致）
+hjarm_group:
+  kinematics_solver: pick_ik/PickIkPlugin
+  kinematics_solver_search_resolution: 0.005
+  kinematics_solver_timeout: 0.45
+  kinematics_solver_attempts: 24
+
+  mode: global
+  stop_optimization_on_valid_solution: true
+
+  position_scale: 0.85
+  rotation_scale: 1.15
+  position_threshold: 0.01
+  orientation_threshold: 0.1
+  cost_threshold: 0.06
+
+  minimal_displacement_weight: 0.0
+  avoid_joint_limits_weight: 0.02
+  center_joints_weight: 0.0
+
+  gd_step_size: 0.00025
+
+  approximate_solution_position_threshold: 0.28
+  approximate_solution_orientation_threshold: 0.42
+
+  memetic_num_threads: 4

@@ -1,0 +1,9 @@
+# Default initial positions for hj_arm's ros2_control fake system
+
+initial_positions:
+  joint_1: 0.0
+  joint_2: 2.44
+  joint_3: -2.44
+  joint_4: 0.0
+  joint_5: 0.31
+  joint_6: 0.01
